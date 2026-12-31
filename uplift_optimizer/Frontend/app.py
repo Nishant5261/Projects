@@ -5,10 +5,9 @@ st.set_page_config(page_title="Uplift Optimizer", layout="wide")
 st.title("🎯 Causal ML: Marketing Uplift Optimizer")
 st.write("Identifies the true causal impact of marketing interventions to eliminate wasted ad spend.")
 
-# Replace with your AWS EC2 Public IPv4
-API_URL = "http://13.201.185.7:5000/predict_uplift"
+API_URL ="https://uplift-api-k9ew.onrender.com/predict_uplift" 
+#"http://13.201.185.7:5000/predict_uplift"
 
-# 1. Educational UI for Non-Technical Users & Interns
 with st.expander("🎓 Intern Onboarding Guide: How to Read this Dashboard", expanded=False):
     st.markdown("""
     **What are we doing here?**
@@ -20,7 +19,7 @@ with st.expander("🎓 Intern Onboarding Guide: How to Read this Dashboard", exp
     *   **True Causal Uplift:** The actual mathematical difference the ad makes. (Incentivized minus Organic). We only want to spend marketing money on users with a high positive Uplift.
     """)
 
-# 2. Industry-Standard Proxy Names for Criteo's Anonymized Features
+
 feature_mapping = {
     "f0": {"name": "Recency (Days since last visit)", "max": 30.0, "val": 5.0, "step": 1.0},
     "f1": {"name": "Historical Click Rate (%)", "max": 100.0, "val": 12.5, "step": 0.5},
@@ -40,10 +39,9 @@ with st.sidebar.form("customer_data"):
     st.header("Customer Profile")
     st.caption("Adjust user behavior metrics to simulate causal impact.")
     
-    # Generate business-readable sliders but store data in the f0-f11 format for the API
     f_data = {}
     for key, meta in feature_mapping.items():
-        # The UI shows the business name, but the dictionary saves the f0-f11 key
+       
         f_data[key] = st.slider(meta["name"], 0.0, meta["max"], meta["val"], step=meta["step"])
         
     submit = st.form_submit_button("Analyze Causal Impact")
@@ -56,7 +54,7 @@ if submit:
             if res.status_code == 200:
                 data = res.json()["data"]
                 
-                # Executive Metrics Display
+              
                 col1, col2, col3 = st.columns(3)
                 with col1:
                     st.metric("Organic Conversion Prob", f"{data['prob_organic']*100:.1f}%")
@@ -71,7 +69,7 @@ if submit:
                 
                 st.divider()
                 
-                # Persona Routing & Business Logic
+              
                 st.subheader(f"🧠 Customer Persona: {data['customer_persona']}")
                 
                 if "Persuadable" in data['customer_persona']: 
