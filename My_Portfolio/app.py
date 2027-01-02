@@ -1,10 +1,8 @@
 import os
-import re
 import json
 import base64
 import html as _html
 import streamlit as st
-import streamlit.components.v1 as components
 
 from links import LINKS
 from styles import render_css
@@ -60,10 +58,6 @@ def _render_html(markup: str) -> None:
     """Strip leading whitespace per line so Streamlit Markdown never creates code blocks."""
     cleaned = "\n".join(line.lstrip() for line in markup.splitlines() if line.strip())
     st.markdown(cleaned, unsafe_allow_html=True)
-
-
-def _slugify(title: str) -> str:
-    return re.sub(r"[^a-z0-9.]+", "-", title.lower()).strip("-") or "project"
 
 
 # ─────────────────────────────────────────────────────────────
@@ -194,6 +188,7 @@ _render_html(f"""
 # ─────────────────────────────────────────────────────────────
 _name = _html.escape(PROFILE.get("name", "Nishant Giri"))
 _headline = _html.escape(PROFILE.get("headline", "B.Tech CSE · IET Lucknow"))
+_status = _html.escape(str(PROFILE.get("status") or "open to opportunities"))
 _first_phrase = _html.escape((PROFILE.get("typing_phrases") or ["AI-Powered Applications"])[0])
 _portrait_markup = (
     f'<img src="{PORTRAIT_B64}" alt="{_name}">'
@@ -218,17 +213,10 @@ _render_html(f"""
           <a href="{LINKS['resume']}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Download Resume</a>
           <a href="#contact" class="btn btn-filled">Contact Info</a>
         </div>
-        <div class="social-links">
-          <a href="{LINKS['linkedin']}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-          </a>
-          <a href="{LINKS['github']}" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-          </a>
-          <a href="{LINKS['instagram']}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
-          </a>
-        </div>
+      </div>
+      <div class="hero-status" role="status" aria-label="Current status: {_status}">
+        <span class="hero-status-dot" aria-hidden="true"></span>
+        <span>{_status}</span>
       </div>
     </div>
 
@@ -266,7 +254,8 @@ _render_html(f"""
 _json_skills = PROFILE.get("json_skills", ["Python", "Machine Learning", "LLMs & RAG", "MySQL"])
 _json_skills_lines = "".join(
     f'<div class="code-line code-indent"><span class="code-string">"{_html.escape(s)}"</span>'
-    f'{"" if idx == len(_json_skills) - 1 else "<span class=\"code-comma\">,</span>"}</div>'
+    + ("" if idx == len(_json_skills) - 1 else '<span class="code-comma">,</span>')
+    + '</div>'
     for idx, s in enumerate(_json_skills)
 )
 
@@ -484,7 +473,7 @@ _render_html(f"""
 <section id="projects" class="section">
   <div class="container">
     <p class="section-subtitle">Browse My Recent</p>
-    <h2 class="section-title">Projects</h2>
+    <h2 class="section-title section-title-live">Projects</h2>
     <div class="live-pill-wrap"><span class="live-pill">{_proj_live_pill}</span></div>
     <div class="projects-grid">{_proj_cards_html}</div>
   </div>
@@ -495,41 +484,59 @@ _render_html(f"""
 """)
 
 # ─────────────────────────────────────────────────────────────
-# 7b. More Projects — Expandable Code-Style Accordion (when > 6 live repos)
+# 7b. More Projects — Expandable Project Cards (when > 6 live repos)
 # ─────────────────────────────────────────────────────────────
 if more_projects:
     _more_rows = ""
     for idx, p in enumerate(more_projects, start=7):
         num = f"{idx:02d}"
-        slug = _slugify(p.get("title", "project"))
-        tags_str = " · ".join(_html.escape(t) for t in p.get("tech", []))
+        title = _html.escape(p.get("title", ""))
+        tech_tags = "".join(
+            f'<span class="repo-tech-chip">{_html.escape(tag)}</span>'
+            for tag in (p.get("tech") or [])
+        )
+        tech_block = (
+            '<div class="repo-tech-block">'
+            '<span class="repo-tech-label">Technology stack</span>'
+            f'<div class="repo-tech-list">{tech_tags}</div>'
+            '</div>'
+            if tech_tags
+            else ""
+        )
         live_link = (
-            f'<a href="{_html.escape(p["preview"])}" target="_blank" rel="noopener noreferrer" class="repo-link-mini">Live Demo &#8599;</a>'
+            f'<a href="{_html.escape(p["preview"])}" target="_blank" rel="noopener noreferrer" class="repo-link-mini repo-link-primary">Live Demo &#8599;</a>'
             if p.get("has_live")
             else ""
         )
+        source_link = (
+            f'<a href="{_html.escape(p.get("source", LINKS["github"]))}" target="_blank" rel="noopener noreferrer" class="repo-link-mini">View on GitHub &#8599;</a>'
+        )
         _more_rows += (
-            '<div class="repo-expand-item reveal-item">'
-            '<div class="repo-title-bar">'
-            f'<span class="repo-num">{num}</span>'
-            f'<div class="repo-path">src/projects/<span>{_html.escape(slug)}</span></div>'
-            '<span class="expand-icon-plus">+</span>'
-            '</div>'
-            '<div class="repo-expand-content">'
+            '<article class="repo-expand-item reveal-item">'
+            f'<button type="button" class="repo-title-bar" id="repo-toggle-{idx}" aria-expanded="false" aria-controls="repo-details-{idx}">'
+            f'<span class="repo-num" aria-hidden="true">{num}</span>'
+            f'<span class="repo-name-mini">{title}</span>'
+            '<span class="repo-toggle">'
+            '<span class="repo-toggle-label">'
+            '<span class="repo-toggle-open">View details</span>'
+            '<span class="repo-toggle-close">Hide details</span>'
+            '</span>'
+            '<svg class="repo-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+            '</span>'
+            '</button>'
+            f'<div class="repo-expand-content" id="repo-details-{idx}" role="region" aria-labelledby="repo-toggle-{idx}" aria-hidden="true" inert>'
             '<div class="repo-content-inner">'
-            '<div class="repo-line-numbers">1<br>2<br>3<br>4</div>'
-            '<div class="repo-details">'
-            f'<h3 class="repo-name-mini">{_html.escape(p.get("title", ""))}</h3>'
             f'<p class="repo-description-mini">{_html.escape(p.get("desc", ""))}</p>'
             '<div class="repo-meta-mini">'
-            f'<span class="repo-date-mini">{tags_str}</span>'
+            f'{tech_block}'
+            '<div class="repo-actions">'
             f'{live_link}'
-            f'<a href="{_html.escape(p.get("source", LINKS["github"]))}" target="_blank" rel="noopener noreferrer" class="repo-link-mini">View on GitHub &#8599;</a>'
+            f'{source_link}'
             '</div>'
             '</div>'
             '</div>'
             '</div>'
-            '</div>'
+            '</article>'
         )
 
     _render_html(f"""
@@ -594,7 +601,7 @@ _render_html(f"""
 <section id="certifications" class="section">
   <div class="container">
     <p class="section-subtitle">Verified Credentials</p>
-    <h2 class="section-title">Certifications</h2>
+    <h2 class="section-title section-title-live">Certifications</h2>
     <div class="live-pill-wrap"><span class="live-pill">{_cert_live_pill}</span></div>
     <div class="certs-grid">{_cert_cards_html}</div>
   </div>
@@ -821,7 +828,4 @@ _script_html = render_script(
     links=LINKS,
 )
 
-try:
-    st.html(_script_html, unsafe_allow_javascript=True)
-except TypeError:
-    components.html(_script_html, height=0)
+st.html(_script_html, unsafe_allow_javascript=True)

@@ -16,29 +16,59 @@ def render_assistant_css() -> str:
     --term-bg: #1E1E2E; --term-bar: #181825; --term-text: #CDD6F4;
     --term-dim: #7F849C; --term-green: #79DCAA; --term-yellow: #F9E2AF;
     --term-purple: #C3A6FF; --term-blue: #89B4FA; --term-red: #F38BA8;
-    max-width: 760px; margin: 3.5rem auto 0; border-radius: 1rem; overflow: hidden;
+    position: fixed; right: 1.5rem; bottom: 5.25rem; z-index: 10001;
+    display: flex; flex-direction: column; width: min(420px, calc(100vw - 2rem));
+    height: min(34rem, calc(100vh - 7rem)); max-height: calc(100vh - 7rem);
+    margin: 0; border-radius: 1rem; overflow: hidden;
     background: var(--term-bg); border: 1px solid rgba(255, 255, 255, 0.09);
     box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.04);
     font-family: 'Fira Code', monospace !important; font-size: 0.86rem;
-    line-height: 1.65; color: var(--term-text); cursor: text; text-align: left;
+    line-height: 1.65; color: var(--term-text); text-align: left;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transform: translateY(12px) scale(0.98); transform-origin: bottom right;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+    transition-delay: 0s, 0s, 0.2s;
+}
+.ask-term.is-open {
+    opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+    transition-delay: 0s;
+}
+.ask-launcher {
+    position: fixed; right: 1.5rem; bottom: 1.5rem; z-index: 10002;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+    padding: 0.8rem 1.05rem; border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px; background: linear-gradient(135deg, #3B82F6, #2563EB);
+    color: #fff; font-family: var(--font-primary, sans-serif); font-size: 0.95rem;
+    font-weight: 600; cursor: pointer; box-shadow: 0 8px 24px rgba(37, 99, 235, 0.32);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ask-launcher:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(37, 99, 235, 0.4); }
+.ask-launcher:focus-visible, .term-close:focus-visible {
+    outline: 3px solid #93C5FD; outline-offset: 3px;
+}
+.ask-launcher svg { width: 20px; height: 20px; flex-shrink: 0; }
+.term-close {
+    flex-shrink: 0; width: 28px; height: 28px; padding: 0; border: 1px solid rgba(205, 214, 244, 0.18);
+    border-radius: 7px; background: transparent; color: var(--term-dim); font-size: 1.15rem;
+    line-height: 1; cursor: pointer; transition: color 0.15s ease, border-color 0.15s ease;
+}
+.term-close:hover { color: var(--term-text); border-color: rgba(205, 214, 244, 0.45); }
+.ask-term.is-open .term-body {
+    flex: 1; min-height: 0; max-height: none; scrollbar-gutter: stable;
 }
 [data-theme="dark"] .ask-term {
     --term-bg: #121214; --term-bar: #0D0D0F; border-color: rgba(255, 255, 255, 0.08);
     box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.03);
 }
 .term-bar {
-    display: flex; align-items: center; gap: 0.9rem; padding: 0.75rem 1.1rem;
+    display: flex; align-items: center; gap: 0.65rem; padding: 0.75rem 1rem;
     background: var(--term-bar); border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     user-select: none;
 }
-.term-dots { display: flex; gap: 7px; flex-shrink: 0; }
-.term-dots i { display: block; width: 12px; height: 12px; border-radius: 50%; background: #FC5753; font-style: normal; }
-.term-dots i:nth-child(2) { background: #FDBC40; }
-.term-dots i:nth-child(3) { background: #36C84B; }
 .term-title {
     flex: 1; min-width: 0; margin: 0; font-family: 'Fira Code', monospace !important;
-    font-size: 0.8rem; font-weight: 600; color: var(--term-text);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+    font-size: 0.78rem !important; line-height: 1.4; font-weight: 600; color: var(--term-text);
+    white-space: normal; overflow-wrap: anywhere; text-align: center;
 }
 .term-title span { font-weight: 400; color: var(--term-dim); }
 .term-status { display: inline-flex; align-items: center; gap: 0.42rem; flex-shrink: 0; font-size: 0.74rem; color: var(--term-dim); }
@@ -104,10 +134,24 @@ def render_assistant_css() -> str:
 }
 .term-input.is-busy input, .term-input.is-busy .term-enter { opacity: 0.5; pointer-events: none; }
 @media (max-width: 640px) {
-    .ask-term { margin-top: 2.5rem; font-size: 0.78rem; }
-    .term-title span { display: none; }
-    .term-body { padding: 0.9rem 1rem 0.5rem; }
+    .ask-launcher {
+        right: 0.85rem; bottom: calc(5.25rem + env(safe-area-inset-bottom));
+        padding: 0.75rem 0.95rem;
+    }
+    .ask-term {
+        right: 0.75rem; bottom: calc(9.5rem + env(safe-area-inset-bottom));
+        width: calc(100vw - 1.5rem); height: min(34rem, calc(100vh - 12rem));
+        max-height: calc(100vh - 12rem); font-size: 0.78rem;
+        height: min(34rem, calc(100dvh - 12rem)); max-height: calc(100dvh - 12rem);
+    }
+    .term-bar { gap: 0.5rem; padding: 0.65rem 0.8rem; }
+    .term-title { font-size: 0.68rem !important; text-align: left; }
+    .term-title span { display: block; }
+    .term-body { min-height: 0; padding: 0.9rem 1rem 0.5rem; }
     .term-input { padding: 0.7rem 1rem 0.9rem; gap: 0.45rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ask-term, .ask-launcher, .term-close { transition: none; }
 }
 </style>
 """
@@ -124,11 +168,18 @@ def render_assistant_html(handle: str = "nishant", suggestions=None) -> str:
         f'<button type="button">{_html.escape(q)}</button>' for q in prompts
     )
     return f"""
-<div class="ask-term reveal-item" id="ask-card">
+<button type="button" class="ask-launcher" id="ask-launcher" aria-label="Open Ask Nishant chat" aria-controls="ask-card" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/>
+    <path d="M8 11h8M8 14h5"/>
+  </svg>
+  <span>Ask Nishant</span>
+</button>
+<div class="ask-term" id="ask-card" role="dialog" aria-modal="false" aria-labelledby="ask-title" aria-hidden="true">
   <div class="term-bar">
-    <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <h3 class="term-title">ask-{safe_handle} <span>&mdash; an AI that only knows this site</span></h3>
+    <div class="term-title" id="ask-title" role="heading" aria-level="3">ask-{safe_handle} <span>&mdash; an AI that only knows this site</span></div>
     <span class="term-status" id="ask-status"><i aria-hidden="true"></i>online</span>
+    <button type="button" class="term-close" id="ask-close" aria-label="Close Ask Nishant chat">&times;</button>
   </div>
   <div class="term-body" id="ask-log" aria-live="polite">
     <p class="term-comment"># Ask anything about my work. Answers come from this page, so they can be imperfect.</p>
@@ -206,6 +257,8 @@ def render_assistant_script(data: dict, projects: list, certs: list, links: dict
 
   function initAskTerminal() {{
     var card = D.getElementById('ask-card');
+    var launcher = D.getElementById('ask-launcher');
+    var closeButton = D.getElementById('ask-close');
     if (!card || card.dataset.bound === '1') return;
     card.dataset.bound = '1';
 
@@ -225,6 +278,36 @@ def render_assistant_script(data: dict, projects: list, certs: list, links: dict
       status.lastChild.textContent = text;
       status.dataset.state = state || '';
     }}
+
+    function setOpen(open, restoreFocus) {{
+      if (!open && launcher && (restoreFocus || card.contains(D.activeElement))) {{
+        launcher.focus({{ preventScroll: true }});
+      }}
+      card.classList.toggle('is-open', open);
+      card.setAttribute('aria-hidden', String(!open));
+      if (launcher) {{
+        launcher.setAttribute('aria-expanded', String(open));
+        launcher.setAttribute('aria-label', open ? 'Close Ask Nishant chat' : 'Open Ask Nishant chat');
+      }}
+      if (open && input) input.focus({{ preventScroll: true }});
+    }}
+
+    if (launcher) {{
+      launcher.addEventListener('click', function() {{
+        var open = !card.classList.contains('is-open');
+        setOpen(open, !open);
+      }});
+    }}
+    if (closeButton) {{
+      closeButton.addEventListener('click', function() {{ setOpen(false, true); }});
+    }}
+    D.addEventListener('keydown', function(e) {{
+      if (e.key === 'Escape' && card.classList.contains('is-open')) setOpen(false, true);
+    }});
+    D.addEventListener('click', function(e) {{
+      if (card.classList.contains('is-open') && !card.contains(e.target) &&
+          (!launcher || !launcher.contains(e.target))) setOpen(false, false);
+    }});
 
     function scrollDown() {{
       if (log) log.scrollTop = log.scrollHeight;
