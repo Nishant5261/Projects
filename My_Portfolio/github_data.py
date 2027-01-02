@@ -2,10 +2,13 @@ import os
 import re
 import time
 import json
+import logging
 import requests
 from concurrent.futures import ThreadPoolExecutor
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
+
+_LOGGER = logging.getLogger(__name__)
 
 # ──────────────────────────────────────────────
 GITHUB_USERNAME = "nishant5261"
@@ -236,9 +239,12 @@ def _get_json(url, params=None, timeout=8):
         r = _SESSION.get(url, headers=_headers(api=True), params=q, timeout=timeout)
         if r.status_code == 200:
             return r.json()
-        return None
-    except Exception:
-        return None
+        _LOGGER.warning("GitHub API returned HTTP %s for %s", r.status_code, url)
+    except requests.RequestException:
+        _LOGGER.exception("GitHub API request failed for %s", url)
+    except ValueError:
+        _LOGGER.exception("GitHub API returned invalid JSON for %s", url)
+    return None
 
 
 def _get_raw_text(repo: str, path: str, branch: str = "main", timeout=6):
@@ -488,14 +494,25 @@ def fetch_projects_github(max_count: int = 20, return_meta: bool = False):
             folder_items = list(folders_map.items())[:max_count]
             with ThreadPoolExecutor(max_workers=min(8, len(folder_items) or 1)) as pool:
                 futures = [
-                    pool.submit(_build_project_card, fname, flist, i)
+                    (fname, pool.submit(_build_project_card, fname, flist, i))
                     for i, (fname, flist) in enumerate(folder_items)
                 ]
-                projects = [f.result() for f in futures if f.result()]
+                projects = []
+                for folder_name, future in futures:
+                    try:
+                        project = future.result()
+                    except Exception:
+                        _LOGGER.exception(
+                            "Could not build a live project card for GitHub folder %r",
+                            folder_name,
+                        )
+                        continue
+                    if project:
+                        projects.append(project)
             if projects:
                 return (projects, True) if return_meta else projects
     except Exception:
-        pass
+        _LOGGER.exception("Live GitHub project fetch failed")
 
     local_data = _load_local_portfolio_data()
     if local_data and isinstance(local_data.get("projects"), list) and local_data["projects"]:
