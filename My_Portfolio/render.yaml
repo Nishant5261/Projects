@@ -25,7 +25,7 @@ services:
       - key: GROQ_MODELS
         value: "qwen/qwen3.8-27b,openai/gpt-oss-20b,openai/gpt-oss-120b"
       - key: ALLOWED_ORIGINS
-        value: "https://nishant-portfolio-1r36.onrender.com" # Tighten to your live Streamlit URL (e.g. https://nishant-portfolio.onrender.com) after first deploy
+        value: "*" # Tighten to your live Streamlit URL (e.g. https://nishant-portfolio.onrender.com) after first deploy
       - key: FACTS_TTL_SECONDS
         value: "900"
       - key: DAILY_LIMIT_PER_IP
