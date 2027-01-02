@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Render Blueprint: deploys both the FastAPI Groq/Qwen assistant backend
+# and the Streamlit portfolio frontend from this repository.
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  # ─────────────────────────────────────────────────────────────
+  # 1. FastAPI Backend — ask-nishant (Groq + Qwen)
+  # ─────────────────────────────────────────────────────────────
+  - type: web
+    name: nishant-assistant-api
+    runtime: python
+    plan: free
+    region: singapore
+    # If your files live inside a subfolder (e.g. Portfolio/), uncomment:
+    rootDir: My_Portfolio
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn assistant_api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: GROQ_API_KEY
+        sync: false # Render will prompt you for your gsk_... key during Blueprint setup
+      - key: GROQ_MODELS
+        value: "qwen/qwen3.8-27b,openai/gpt-oss-20b,openai/gpt-oss-120b"
+      - key: ALLOWED_ORIGINS
+        value: "*" # Tighten to your live Streamlit URL (e.g. https://nishant-portfolio.onrender.com) after first deploy
+      - key: FACTS_TTL_SECONDS
+        value: "900"
+      - key: DAILY_LIMIT_PER_IP
+        value: "30"
+      - key: GITHUB_TOKEN
+        sync: false # Optional: add a GitHub PAT to avoid unauthenticated API rate limits
+
+  # ─────────────────────────────────────────────────────────────
+  # 2. Streamlit Frontend — Portfolio Website
+  # ─────────────────────────────────────────────────────────────
+  - type: web
+    name: nishant-portfolio
+    runtime: python
+    plan: free
+    region: singapore
+    # Uncomment if your files live inside a subfolder:
+    rootDir: My_Portfolio
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      # Automatically injects the FastAPI service's public *.onrender.com host
+      - key: ASSISTANT_HOST
+        fromService:
+          type: web
+          name: nishant-assistant-api
+          property: host
+      - key: GITHUB_TOKEN
+        sync: false # Optional: same GitHub PAT for live projects & certificates
