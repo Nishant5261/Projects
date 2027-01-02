@@ -3,7 +3,6 @@ import json
 import base64
 import html as _html
 import streamlit as st
-import streamlit.components.v1 as components
 
 from links import LINKS
 from styles import render_css
@@ -829,7 +828,4 @@ _script_html = render_script(
     links=LINKS,
 )
 
-try:
-    st.html(_script_html, unsafe_allow_javascript=True)
-except TypeError:
-    components.html(_script_html, height=0)
+st.html(_script_html, unsafe_allow_javascript=True)

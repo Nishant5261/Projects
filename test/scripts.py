@@ -1,6 +1,6 @@
 """
 Client-side interactivity for the Clean Minimal + Liquid Glass portfolio.
-Runs cleanly inside Streamlit by resolving the parent document when embedded.
+Runs directly in Streamlit's document through st.html.
 """
 
 import json
