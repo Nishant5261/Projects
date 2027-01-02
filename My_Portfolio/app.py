@@ -27,7 +27,7 @@ except Exception:
 # ─────────────────────────────────────────────────────────────
 _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 _ASSET_DIR = os.path.join(_BASE_DIR, "attached_assets")
-_PORTRAIT_FILE = os.path.join(_ASSET_DIR, "portrait_1784056692141.png")
+_PORTRAIT_FILE = os.path.join(_ASSET_DIR, "s1.jpeg")
 _PAGE_ICON_FILE = os.path.join(_ASSET_DIR, "portfolio.png")
 _DATA_JSON_FILE = os.path.join(_BASE_DIR, "portfolio_data.json")
 
