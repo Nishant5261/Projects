@@ -218,10 +218,30 @@ def render_script(typing_phrases: list, email_address: str, formspree_url: str) 
     }}
 
     /* 5. Expandable "More Projects" Accordion & Global Click Delegation */
+    D.querySelectorAll('.repo-expand-item').forEach(function(item) {{
+      var toggle = item.querySelector('.repo-title-bar');
+      var details = item.querySelector('.repo-expand-content');
+      var expanded = item.classList.contains('expanded');
+      if (toggle) toggle.setAttribute('aria-expanded', String(expanded));
+      if (details) {{
+        details.setAttribute('aria-hidden', String(!expanded));
+        details.inert = !expanded;
+      }}
+    }});
+
     D.addEventListener('click', function(e) {{
-      var repoItem = e.target.closest('.repo-expand-item');
-      if (repoItem && !e.target.closest('a')) {{
-        repoItem.classList.toggle('expanded');
+      var repoToggle = e.target.closest('.repo-title-bar');
+      if (repoToggle) {{
+        var repoItem = repoToggle.closest('.repo-expand-item');
+        if (repoItem) {{
+          var expanded = repoItem.classList.toggle('expanded');
+          repoToggle.setAttribute('aria-expanded', String(expanded));
+          var repoDetails = D.getElementById(repoToggle.getAttribute('aria-controls'));
+          if (repoDetails) {{
+            repoDetails.setAttribute('aria-hidden', String(!expanded));
+            repoDetails.inert = !expanded;
+          }}
+        }}
         return;
       }}
 
@@ -318,34 +338,58 @@ def render_script(typing_phrases: list, email_address: str, formspree_url: str) 
       }});
     }}
 
+    function animateHeroStats(bar) {{
+      var reducedMotion = W.matchMedia &&
+        W.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      bar.querySelectorAll('.hero-stat-num').forEach(function(el) {{
+        if (el.dataset.counted === '1') return;
+        var raw = el.textContent.trim();
+        var match = raw.match(/^(\\d+)(.*)$/);
+        if (!match) return;
+
+        el.dataset.counted = '1';
+        var target = Number(match[1]);
+        var suffix = match[2];
+        if (reducedMotion || target <= 0) return;
+
+        var duration = 1300;
+        var startTime = null;
+        el.textContent = '0' + suffix;
+        function tick(now) {{
+          if (startTime === null) startTime = now;
+          var progress = Math.min((now - startTime) / duration, 1);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = progress === 1
+            ? raw
+            : String(Math.round(target * eased)) + suffix;
+          if (progress < 1) W.requestAnimationFrame(tick);
+        }}
+        W.requestAnimationFrame(tick);
+      }});
+    }}
+
     /* 7. Scroll Reveal */
     var scrollRoot = D.querySelector('[data-testid="stAppViewContainer"]') || null;
     var revealIO = new IO(function(entries) {{
       entries.forEach(function(entry) {{
         if (entry.isIntersecting) {{
           entry.target.classList.add('revealed');
+          if (entry.target.classList.contains('hero-stats-bar')) {{
+            animateHeroStats(entry.target);
+          }}
           revealIO.unobserve(entry.target);
         }}
       }});
     }}, {{ root: scrollRoot, threshold: 0.08 }});
     D.querySelectorAll('.reveal-item').forEach(function(el) {{ revealIO.observe(el); }});
 
-    /* 8. Scrollspy + Auto-Hide Navbar */
+    /* 8. Scrollspy */
     var sectionIds = ['hero', 'about', 'skills', 'experience', 'projects', 'more-projects', 'certifications', 'achievements', 'building', 'contact'];
     var navLinks = D.querySelectorAll('.nav-links a');
     var tabLinks = D.querySelectorAll('.tab-item[data-tab]');
-    var navbar = D.querySelector('.navbar');
-    var scrollEl = D.querySelector('[data-testid="stAppViewContainer"]') || W;
-    var lastY = 0;
+    var scrollFrame = 0;
 
     function onScroll() {{
-      var y = scrollEl === W ? W.pageYOffset : scrollEl.scrollTop;
-      if (navbar) {{
-        if (y > lastY && y > 140) navbar.classList.add('hidden');
-        else navbar.classList.remove('hidden');
-      }}
-      lastY = y;
-
       var activeId = 'hero';
       for (var s = sectionIds.length - 1; s >= 0; s--) {{
         var sec = D.getElementById(sectionIds[s]);
@@ -361,7 +405,16 @@ def render_script(typing_phrases: list, email_address: str, formspree_url: str) 
         t.classList.toggle('active', t.dataset.tab === activeId);
       }});
     }}
-    scrollEl.addEventListener('scroll', onScroll, {{ passive: true }});
+    function scheduleScrollUpdate() {{
+      if (scrollFrame) return;
+      scrollFrame = W.requestAnimationFrame(function() {{
+        scrollFrame = 0;
+        onScroll();
+      }});
+    }}
+    D.addEventListener('scroll', scheduleScrollUpdate, {{ passive: true, capture: true }});
+    W.addEventListener('scroll', scheduleScrollUpdate, {{ passive: true }});
+    W.addEventListener('resize', scheduleScrollUpdate, {{ passive: true }});
     onScroll();
 
     /* 9. AJAX Quick Contact Form (Formspree) */
